@@ -36,7 +36,7 @@ const telas = {
   },
   Personalizar() {
     const c = dados.config, campo = (rotulo, nome, extra = '') => `<label>${rotulo}<input name="${nome}" value="${esc(c[nome])}" ${extra}></label>`;
-    return `<form data-form="config" class="card">${campo('Nome da loja', 'nome', 'required maxlength="30"')}${campo('Frase principal', 'slogan')}${campo('Aviso', 'aviso')}<label>Cor principal<input type="color" name="cor" value="${esc(c.cor)}"></label><label>Trocar logo (PNG, JPG ou WEBP até 2 MB)<input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp"></label><label class="linha"><input type="checkbox" name="removerLogo"> Voltar para a logo original</label>${campo('Chave Pix', 'pixChave')}${campo('Nome do recebedor do Pix', 'pixNome')}${campo('WhatsApp com DDI e DDD (ex.: 5511999999999)', 'whatsapp')}${campo('Link do Discord', 'discord', 'placeholder="https://discord.gg/..."')}<label>Instruções de pagamento<textarea name="instrucoes" rows="3">${esc(c.instrucoes)}</textarea></label><button>Salvar</button></form>`;
+    return `<form data-form="config" class="card">${campo('Nome da loja', 'nome', 'required maxlength="30"')}${campo('Frase principal', 'slogan')}${campo('Aviso', 'aviso')}<label>Cor principal<input type="color" name="cor" value="${esc(c.cor)}"></label><label>Trocar logo (PNG, JPG ou WEBP até 2 MB)<input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp"></label><label class="linha"><input type="checkbox" name="removerLogo"> Voltar para a logo original</label><label class="linha"><input type="checkbox" name="manutencao" ${c.manutencao ? 'checked' : ''}> Modo manutenção (bloqueia novos pedidos)</label>${campo('Chave Pix', 'pixChave')}${campo('Nome do recebedor do Pix', 'pixNome')}${campo('WhatsApp com DDI e DDD (ex.: 5511999999999)', 'whatsapp')}${campo('Link do Discord', 'discord', 'placeholder="https://discord.gg/..."')}<label>Instruções de pagamento<textarea name="instrucoes" rows="3">${esc(c.instrucoes)}</textarea></label><button>Salvar</button></form>`;
   },
 };
 function formProduto(p) {
@@ -71,6 +71,8 @@ document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, c = Object.fromEntries(new FormData(f));
   try {
     if (f.id === 'login') { await api('login', 'POST', c); f.reset(); await carregar(); if (!dados) avisar('Essa conta não é de administrador.'); return; }
+    if (f.dataset.form === 'cupom') await api('admin/cupons', 'POST', c);
+    if (f.dataset.form === 'nota') await api('admin/nota/' + f.dataset.id, 'PUT', c);
     const img = f.elements.arquivo ? await lerImagem(f.elements.arquivo) : null; delete c.arquivo;
     if (f.dataset.form === 'config') await api('admin/config', 'PUT', { ...c, novaLogo: img });
     if (f.dataset.form === 'importar') await api('admin/importar', 'POST', c);
@@ -78,4 +80,61 @@ document.addEventListener('submit', async e => {
     fechar(); await carregar(); avisar('Salvo!');
   } catch (err) { avisar(err.message); }
 });
+// ===== Funções extras =====
+ABAS.splice(4, 0, 'Cupons'); ABAS.push('Ferramentas');
+let busca = '', situacao = '';
+const pago = p => p.status === 'pago' || p.status === 'entregue';
+const soma = l => l.reduce((s, p) => s + p.total, 0);
+const numeros = n => `<div class="numeros">${n.map(([t, v]) => `<div>${t}<b>${v}</b></div>`).join('')}</div>`;
+const marcados = () => [...document.querySelectorAll('.sel:checked')].map(i => i.value);
+function grafico() {
+  const dias = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d; });
+  const v = dias.map(d => soma(dados.pedidos.filter(p => pago(p) && new Date(p.criadoEm).toDateString() === d.toDateString())));
+  const max = Math.max(...v, 1);
+  return `<div class="card"><b>Vendas nos últimos 14 dias</b><svg class="grafico" viewBox="0 0 280 100" role="img" aria-label="Vendas por dia">${v.map((x, i) => { const h = x / max * 80 + 2; return `<rect x="${i * 20 + 3}" y="${84 - h}" width="14" height="${h}"><title>${dinheiro(x)}</title></rect><text x="${i * 20 + 10}" y="96">${dias[i].getDate()}</text>`; }).join('')}</svg></div>`;
+}
+telas.Resumo = () => {
+  const ok = dados.pedidos.filter(pago), hoje = ok.filter(p => new Date(p.criadoEm).toDateString() === new Date().toDateString());
+  const top = {}; ok.forEach(p => p.itens.forEach(i => { top[i.nome] = (top[i.nome] || 0) + i.qtd; }));
+  const lista = (t, l) => `<div class="card"><b>${t}</b>${l.join('') || '<p>Nada ainda.</p>'}</div>`;
+  return numeros([['Vendas hoje', dinheiro(soma(hoje))], ['Vendas no total', dinheiro(soma(ok))], ['Ticket médio', dinheiro(ok.length ? soma(ok) / ok.length : 0)], ['A entregar', dados.pedidos.filter(p => p.status === 'pago').length], ['Aguardando Pix', dados.pedidos.filter(p => p.status === 'aguardando_pagamento').length], ['Clientes', dados.usuarios.length]])
+    + grafico() + `<div class="duas">${lista('Mais vendidos', Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, q]) => `<p>${q}× ${esc(n)}</p>`))}${lista('Estoque baixo', dados.produtos.filter(p => p.ativo && p.preco && p.estoque < 3).slice(0, 8).map(p => `<p>${esc(p.nome)}: ${p.estoque}</p>`))}</div>`;
+};
+telas.Produtos = () => `${barra()}<p class="entre"><button data-acao="novo">Criar produto</button><button class="sec" data-acao="importar">Adicionar vários</button></p>
+  <div class="card"><b>Com os selecionados</b><p class="entre">${[['mostrar', 'Mostrar'], ['ocultar', 'Ocultar'], ['destacar', 'Destacar'], ['comum', 'Tirar destaque'], ['duplicar', 'Duplicar'], ['preco', 'Reajustar preço %'], ['excluir', 'Excluir']].map(([v, t]) => `<button class="${v === 'excluir' ? 'perigo' : 'sec'}" data-acao="varios" data-v="${v}">${t}</button>`).join('')}</p></div>
+  ${tabela(['<input type="checkbox" id="todos" aria-label="Selecionar todos">', 'Produto', 'Categoria', 'Preço', 'Estoque', 'Situação', ''], filtrados().map(p => `<tr><td><input type="checkbox" class="sel" value="${p.id}" aria-label="Selecionar"></td><td>${p.destaque ? '★ ' : ''}${esc(p.nome)}</td><td>${esc(p.categoria)}</td><td>${dinheiro(p.preco)}</td><td>${p.estoque}</td><td>${p.ativo ? 'Visível' : 'Oculto'}</td><td><button class="sec" data-acao="editar" data-v="${p.id}">Editar</button></td></tr>`).join(''))}`;
+const pedidosVisiveis = () => dados.pedidos.filter(p => (!situacao || p.status === situacao) && `${p.id} ${p.usuario} ${p.roblox} ${p.itens.map(i => i.nome).join(' ')}`.toLowerCase().includes(busca.toLowerCase()));
+const base = telas.Pedidos;
+telas.Pedidos = () => {
+  const todos = dados.pedidos; dados.pedidos = pedidosVisiveis(); const t = base(); dados.pedidos = todos;
+  return `<div class="filtros"><input id="busca-pedido" type="search" placeholder="Pedido, cliente, nick ou item" value="${esc(busca)}"><select id="situacao"><option value="">Todos os status</option>${Object.entries(NOMES_STATUS).map(([k, v]) => `<option value="${k}" ${k === situacao ? 'selected' : ''}>${v}</option>`).join('')}</select><button data-acao="csvPedidos">Exportar CSV</button></div>${t}
+  <div class="card"><b>Anotações internas</b>${pedidosVisiveis().slice(0, 30).map(p => `<p class="entre"><span>#${p.id} ${esc(p.nota || 'sem anotação')}${p.cupom ? ` (cupom ${esc(p.cupom)})` : ''}</span><button class="sec" data-acao="nota" data-v="${p.id}">Anotar</button></p>`).join('')}</div>`;
+};
+telas.Cupons = () => `<form data-form="cupom" class="card"><b>Criar cupom</b><label>Código<input name="codigo" required maxlength="20"></label><label>Desconto (%)<input name="pct" type="number" min="1" max="90" required></label><label>Limite de usos (0 = sem limite)<input name="limite" type="number" min="0" value="0"></label><button>Criar cupom</button></form>
+  ${tabela(['Código', 'Desconto', 'Usos', ''], dados.cupons.map(c => `<tr><td>${esc(c.codigo)}</td><td>${c.pct}%</td><td>${c.usos}${c.limite ? '/' + c.limite : ''}</td><td><button class="perigo" data-acao="tirarCupom" data-v="${esc(c.codigo)}">Excluir</button></td></tr>`).join(''))}`;
+telas.Ferramentas = () => `<div class="card"><b>Exportar dados</b><p class="entre"><button data-acao="csvProdutos">Produtos (CSV)</button><button data-acao="csvClientes">Clientes (CSV)</button><button class="sec" data-acao="backup">Cópia de segurança</button><button class="sec" data-acao="atualizar">Atualizar dados</button></p></div>
+  <h3>Registro de ações</h3>${tabela(['Quando', 'Quem', 'Ação'], dados.logs.map(l => `<tr><td>${data(l.em)}</td><td>${esc(l.quem)}</td><td>${esc(l.acao)}</td></tr>`).join(''))}`;
+function baixar(nome, texto) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto])); a.download = nome; a.click(); URL.revokeObjectURL(a.href); }
+const csv = (nome, linhas) => baixar(nome, '\ufeff' + linhas.map(l => l.map(v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(';')).join('\n'));
+Object.assign(acoes, {
+  varios: async acao => {
+    const ids = marcados(); if (!ids.length) return avisar('Selecione ao menos um produto.');
+    let pct; if (acao === 'preco') { pct = prompt('Percentual (ex.: 10 ou -15)'); if (!pct) return; }
+    if (acao === 'excluir' && !confirm(`Excluir ${ids.length} produto(s)?`)) return;
+    const r = await api('admin/massa', 'POST', { acao, ids, pct }); await carregar(); avisar(`${r.total} produto(s) alterados.`);
+  },
+  nota: v => abrir(`<h2>Anotação do pedido #${v}</h2><form data-form="nota" data-id="${v}"><textarea name="nota" rows="4" maxlength="300">${esc(dados.pedidos.find(p => p.id === Number(v)).nota)}</textarea><button>Salvar</button></form>`),
+  tirarCupom: async codigo => { if (confirm('Excluir cupom?')) { await api('admin/cupons-excluir', 'POST', { codigo }); await carregar(); } },
+  csvPedidos: () => csv('pedidos.csv', [['Pedido', 'Data', 'Cliente', 'Roblox', 'Total', 'Status'], ...pedidosVisiveis().map(p => [p.id, data(p.criadoEm), p.usuario, p.roblox, p.total, NOMES_STATUS[p.status]])]),
+  csvProdutos: () => csv('produtos.csv', [['Nome', 'Categoria', 'Raridade', 'Preço', 'Estoque'], ...dados.produtos.map(p => [p.nome, p.categoria, p.raridade, p.preco, p.estoque])]),
+  csvClientes: () => csv('clientes.csv', [['Usuário', 'Roblox', 'Pedidos'], ...dados.usuarios.map(u => [u.usuario, u.roblox, u.pedidos])]),
+  backup: () => baixar('weezer-copia.json', JSON.stringify(dados)),
+  atualizar: async () => { await carregar(); avisar('Atualizado.'); },
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'todos') document.querySelectorAll('.sel').forEach(i => { i.checked = e.target.checked; });
+  if (e.target.id === 'situacao') { situacao = e.target.value; desenhar(); }
+  if (e.target.id === 'busca-pedido') { busca = e.target.value; desenhar(); }
+});
+
 carregar();

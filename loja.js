@@ -110,7 +110,7 @@ const acoes = {
   },
   finalizar: () => {
     if (!loja.usuario) { avisar('Entre ou crie uma conta para finalizar.'); return telaEntrar(false); }
-    abrir(`<h2>Pagar com Pix</h2><form id="pagar"><label>Nome de quem vai pagar<input name="nome" required minlength="3"></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14"></label><button>Gerar Pix</button></form>`);
+    abrir(`<h2>Pagar com Pix</h2><form id="pagar"><label>Nome de quem vai pagar<input name="nome" required minlength="3"></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14"></label><label>Cupom de desconto (opcional)<input name="cupom" maxlength="20"></label><button>Gerar Pix</button></form>`);
     const f = $('#pagar');
     f.onsubmit = async e => {
       e.preventDefault(); e.stopPropagation();
