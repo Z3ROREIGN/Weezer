@@ -1,0 +1,43 @@
+{
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__p=api/$1"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/api/index?__p=uploads/$1"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/lib/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/data/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/package.json",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/LEIA-ME.txt",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}
