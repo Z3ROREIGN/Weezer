@@ -1,0 +1,25 @@
+WEEZER NA VERCEL
+
+1. Envie esta pasta para um repositório PRIVADO no GitHub e importe na Vercel
+   (Framework Preset: Other). Ou rode "npx vercel" dentro da pasta.
+2. Na Vercel: Storage > Marketplace > Upstash Redis > conectar ao projeto
+   (as variáveis KV_REST_API_URL e KV_REST_API_TOKEN entram sozinhas).
+3. Na MisticPay: API > Chaves de Acesso > criar com os escopos
+   TRANSACTION_CREATE e TRANSACTION_READ. Deixe "IPs autorizados" vazio
+   (o IP da Vercel muda).
+4. Em Settings > Environment Variables, preencha as variáveis do .env.example
+   e faça um Redeploy.
+5. Entre em /admin com usuário "admin" e a ADMIN_SENHA.
+6. Coloque preço e estoque. Em Produtos > Editar, escolha a entrega:
+   - Automática: cole as contas, uma por linha. O cliente vê após pagar.
+   - Manual: após pagar, o cliente abre o chat. Responda em Pedidos > Chat
+     (não há notificação: confira o painel).
+7. Faça uma compra de valor baixo para testar (a MisticPay não tem sandbox).
+
+Pedidos não pagos seguram o estoque até você cancelar no painel.
+Reembolsos e contestações (MED) devem ser acompanhados no painel da MisticPay.
+Imagens: até 500 KB.
+As regras da Roblox proíbem vender contas e itens por dinheiro real: há risco
+de banimento das contas.
+
+Teste local (Node 18+): defina as variáveis e rode "npm start".
