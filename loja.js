@@ -96,7 +96,19 @@ const acoes = {
   entrar: () => telaEntrar(false),
   criar: () => telaEntrar(true),
   sair: async () => { await api('sair', 'POST'); await carregar(); },
-  conta: () => abrir(`<h2>Trocar senha</h2><form data-form="senha"><label>Senha atual<input name="atual" type="password" required></label><label>Nova senha<input name="nova" type="password" minlength="8" required></label><button>Salvar</button></form>`),
+  conta: async () => {
+    const p = await api('perfil');
+    abrir(`<h2>Meu perfil</h2><form data-form="perfil">
+      <div class="perfil-cabecalho">${p.avatar ? `<img class="perfil-avatar" src="${esc(p.avatar)}" alt="Foto do perfil">` : '<div class="perfil-avatar perfil-vazio">W</div>'}
+      <label>Foto de perfil<input name="foto" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+      <label>Nome de exibição<input name="nome" required minlength="2" maxlength="60" value="${esc(p.nome)}"></label>
+      <label>Descrição<textarea name="descricao" maxlength="240" rows="3">${esc(p.descricao)}</textarea></label>
+      <label>Data de nascimento<input name="nascimento" type="date" value="${esc(p.nascimento)}"></label>
+      <label>CPF para pagamentos<input name="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="${p.cpfMascarado ? 'Salvo: '+p.cpfMascarado+' (deixe vazio para manter)' : '000.000.000-00'}"></label>
+      <small class="suave">O CPF é armazenado criptografado e reutilizado no Pix. Nunca aparece completo no perfil.</small>
+      <button>Salvar perfil</button></form>
+      <hr><h3>Segurança</h3><form data-form="senha"><label>Senha atual<input name="atual" type="password" required></label><label>Nova senha<input name="nova" type="password" minlength="8" required></label><button>Alterar senha</button></form>`);
+  },
   pedidos: async () => {
     const l = await api('meus-pedidos');
     abrir(`<h2>Meus pedidos</h2>${l.map(p => `<div class="item"><b>Pedido #${p.id}</b> · ${NOMES_STATUS[p.status]}<br><small class="suave">${data(p.criadoEm)}</small><br>${p.itens.map(i => `${i.qtd}× ${esc(i.nome)}`).join(', ')}
@@ -108,9 +120,10 @@ const acoes = {
     const p = await api(`pedidos/${v}/verificar`, 'POST');
     if (p.status === 'aguardando_pagamento') avisar('Pagamento ainda não confirmado.'); else entregue(p);
   },
-  finalizar: () => {
+  finalizar: async () => {
     if (!loja.usuario) { avisar('Entre ou crie uma conta para finalizar.'); return telaEntrar(false); }
-    abrir(`<h2>Pagar com Pix</h2><form id="pagar"><label>Nome de quem vai pagar<input name="nome" required minlength="3"></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14"></label><label>Cupom de desconto (opcional)<input name="cupom" maxlength="20"></label><button>Gerar Pix</button></form>`);
+    const perfil = await api('perfil');
+    abrir(`<h2>Pagar com Pix</h2><p class="suave">${perfil.cpfMascarado ? 'CPF salvo: '+esc(perfil.cpfMascarado)+'. Será usado automaticamente.' : 'Complete seu CPF no perfil ou informe abaixo.'}</p><form id="pagar"><label>Nome de quem vai pagar<input name="nome" required minlength="3" value="${esc(perfil.nome)}"></label><label>CPF<input name="cpf" inputmode="numeric" maxlength="14" placeholder="${perfil.cpfMascarado ? 'CPF já salvo — não precisa preencher' : '000.000.000-00'}"></label><label>Cupom de desconto (opcional)<input name="cupom" maxlength="20"></label><button>Gerar Pix</button></form>`);
     const f = $('#pagar');
     f.onsubmit = async e => {
       e.preventDefault(); e.stopPropagation();
@@ -132,7 +145,15 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
   try {
-    await api(f.dataset.form, 'POST', Object.fromEntries(new FormData(f)));
+    if (f.dataset.form === 'perfil') {
+      const dados = Object.fromEntries(new FormData(f));
+      const foto = await lerImagem(f.elements.foto);
+      delete dados.foto;
+      if (foto) dados.novaImagem = foto;
+      await api('perfil', 'PUT', dados);
+    } else {
+      await api(f.dataset.form, 'POST', Object.fromEntries(new FormData(f)));
+    }
     fechar(); await carregar(); avisar('Feito!');
   } catch (err) { avisar(err.message); }
 });
