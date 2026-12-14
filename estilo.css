@@ -250,3 +250,12 @@ button[data-acao=fechar]::before{display:block;--ico:url("data:image/svg+xml,%3C
 .loja .card .preco{font-family:"Pixelify Sans",monospace;font-size:21px;color:#ffd866}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#5b42b8;border-radius:2px}
 @media(prefers-reduced-motion:reduce){.faixa div{animation:none}}
+
+/* Perfil do cliente */
+.loja .perfil-cabecalho{display:flex;align-items:center;gap:16px;margin:8px 0 16px}
+.loja .perfil-avatar{width:76px;height:76px;flex:none;border:2px solid #a78bfa;border-radius:12px;object-fit:cover;background:#211744}
+.loja .perfil-vazio{display:grid;place-items:center;color:#fff;font:700 30px "Pixelify Sans",monospace}
+.loja dialog textarea{width:100%;resize:vertical}
+.loja dialog hr{border:0;border-top:1px solid #ffffff20;margin:20px 0}
+.loja dialog h3{margin:8px 0 12px;font-size:16px}
+.loja dialog small.suave{display:block;line-height:1.5;margin:4px 0 14px}
