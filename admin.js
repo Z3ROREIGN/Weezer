@@ -116,7 +116,12 @@ telas.Ferramentas = () => `<div class="card"><b>Exportar dados</b><p class="entr
   <h3>Registro de ações</h3>${tabela(['Quando', 'Quem', 'Ação'], dados.logs.map(l => `<tr><td>${data(l.em)}</td><td>${esc(l.quem)}</td><td>${esc(l.acao)}</td></tr>`).join(''))}`;
 function baixar(nome, texto) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto])); a.download = nome; a.click(); URL.revokeObjectURL(a.href); }
 const csv = (nome, linhas) => baixar(nome, '\ufeff' + linhas.map(l => l.map(v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(';')).join('\n'));
+const ferramentas = telas.Ferramentas;
+telas.Ferramentas = () => ferramentas() + `<h3>Avaliações</h3>${tabela(['Cliente', 'Nota', 'Comentário', ''], dados.avaliacoes.map(a => `<tr><td>${esc(a.quem)}</td><td>${a.nota}</td><td>${esc(a.texto)}</td><td><button class="perigo" data-acao="tirarAvaliacao" data-v="${a.id}">Excluir</button></td></tr>`).join(''))}`;
+const resumo = telas.Resumo;
+telas.Resumo = () => { const n = dados.pedidos.filter(p => p.status === 'pago' && Date.now() - new Date(p.pagoEm || p.criadoEm) > 72 * 36e5).length; return (n ? `<div class="card"><b>⚠ ${n} pedido(s) passaram do prazo de 72 horas.</b></div>` : '') + resumo(); };
 Object.assign(acoes, {
+  tirarAvaliacao: async id => { if (confirm('Excluir avaliação?')) { await api('admin/avaliacao-excluir', 'POST', { id }); await carregar(); } },
   varios: async acao => {
     const ids = marcados(); if (!ids.length) return avisar('Selecione ao menos um produto.');
     let pct; if (acao === 'preco') { pct = prompt('Percentual (ex.: 10 ou -15)'); if (!pct) return; }

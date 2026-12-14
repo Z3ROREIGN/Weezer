@@ -42,7 +42,7 @@ function listar() {
   $('#contagem').textContent = `${lista.length} produto(s)`;
   $('#grade').innerHTML = lista.map(p => `<article class="card">${foto(p)}
     <span class="tag ${esc(p.raridade.split(' ')[0])}">${p.destaque ? '★ ' : ''}${esc(p.raridade === 'A definir' ? p.categoria : p.raridade)}</span>
-    <h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p>
+    <h3><a href="/produto.html?id=${p.id}">${esc(p.nome)}</a></h3><p>${esc(p.descricao)}</p>
     <div class="fim"><span class="preco">${p.preco > 0 ? dinheiro(p.preco) : 'Em breve'}</span>
     <p>${p.estoque > 0 ? `${p.estoque} em estoque` : 'Sem estoque'}</p>
     <button data-acao="add" data-v="${p.id}" ${vendavel(p) ? '' : 'disabled'}>${vendavel(p) ? 'Adicionar' : 'Indisponível'}</button></div></article>`).join('')
@@ -92,7 +92,7 @@ const acoes = {
   },
   mais: v => { acoes.add(v); verCarrinho(); },
   menos: v => { if (--carrinho[v] <= 0) delete carrinho[v]; guardar(); menu(); verCarrinho(); },
-  carrinho: verCarrinho,
+  carrinho: () => { location.href = '/carrinho.html'; },
   entrar: () => telaEntrar(false),
   criar: () => telaEntrar(true),
   sair: async () => { await api('sair', 'POST'); await carregar(); },
@@ -160,4 +160,6 @@ document.addEventListener('submit', async e => {
 $('#busca').addEventListener('input', listar);
 $('#raridade').addEventListener('change', listar);
 $('#ordem').addEventListener('change', listar);
+acoes.pedidos = () => { location.href = '/pedidos.html'; };
+acoes.conta = () => { location.href = '/conta.html'; };
 carregar().catch(e => avisar(e.message));
