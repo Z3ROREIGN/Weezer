@@ -1,0 +1,8 @@
+{
+  "name": "weezer-loja",
+  "version": "1.0.0",
+  "private": true,
+  "main": "lib/app.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node lib/app.js" }
+}
