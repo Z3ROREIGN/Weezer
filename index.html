@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weezer — Loja Anime Pixel Legends</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <a class="marca" href="/"><img src="/logo.svg" alt=""><span>Weezer</span></a>
+  <nav id="menu" class="entre"></nav>
+</header>
+<main>
+  <section class="hero"><h1 id="slogan"></h1><p id="recado"></p>
+    <ol class="passos">
+      <li><b>Escolha</b>Heróis, pets e itens do catálogo</li>
+      <li><b>Pague com Pix</b>Confirmação pela MisticPay</li>
+      <li><b>Receba</b>Na tela ou pelo chat com o vendedor</li>
+    </ol>
+  </section>
+  <div class="filtros">
+    <input id="busca" type="search" placeholder="Buscar herói, pet ou item" aria-label="Buscar">
+    <select id="raridade" aria-label="Raridade"></select>
+    <select id="ordem" aria-label="Ordenar">
+      <option value="padrao">Destaques primeiro</option><option value="nome">Nome A–Z</option>
+      <option value="menor">Menor preço</option><option value="maior">Maior preço</option>
+    </select>
+  </div>
+  <div id="abas" class="abas"></div>
+  <p id="contagem" class="suave"></p>
+  <div id="grade" class="grade"></div>
+</main>
+<footer>Loja independente, sem vínculo com a Roblox Corporation ou a FairsGames. Nunca pedimos a sua senha do Roblox.</footer>
+<dialog id="janela"></dialog><div id="aviso-flutuante" role="status"></div>
+<script src="/comum.js"></script><script src="/loja.js"></script>
+</body>
+</html>
