@@ -1,37 +1,73 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weezer — Loja Anime Pixel Legends</title>
-<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/estilo.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090817">
+<meta name="description" content="Explore o catálogo Weezer e encontre seus personagens e itens favoritos.">
+<title>Weezer — Loja</title>
+<link rel="icon" href="/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
 </head>
-<body>
-<header>
-  <a class="marca" href="/"><img src="/logo.svg" alt=""><span>Weezer</span></a>
-  <nav id="menu" class="entre"></nav>
+<body class="loja">
+<header class="topbar">
+  <a class="marca" href="/" aria-label="Página inicial da Weezer"><img src="/logo.svg" alt=""><span>Weezer</span></a>
+  <nav id="menu" class="entre" aria-label="Menu da conta"></nav>
 </header>
-<main>
-  <section class="hero"><h1 id="slogan"></h1><p id="recado"></p>
-    <ol class="passos">
-      <li><b>Escolha</b>Heróis, pets e itens do catálogo</li>
-      <li><b>Pague com Pix</b>Confirmação pela MisticPay</li>
-      <li><b>Receba</b>Na tela ou pelo chat com o vendedor</li>
-    </ol>
+<main class="conteudo">
+  <section class="hero hero-game">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="status-dot"></span> CENTRAL DE PERSONAGENS E ITENS</div>
+      <h1 id="slogan">Sua próxima aventura começa aqui.</h1>
+      <p id="recado">Escolha seus favoritos no catálogo e faça seu pedido com segurança.</p>
+      <a class="hero-cta" href="#catalogo">EXPLORAR CATÁLOGO <span aria-hidden="true">↘</span></a>
+      <div class="hero-meta"><span>PIX</span><i></i><span>ENTREGA ASSISTIDA</span><i></i><span>SUPORTE</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-grid"></div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="pixel-star star-one">✦</div><div class="pixel-star star-two">✧</div>
+      <div class="pixel-crystal"><span></span></div>
+      <div class="art-caption">PIXEL<br><b>UNIVERSE</b></div>
+    </div>
+    <div class="hero-bottom">
+      <div class="hero-step"><span>01</span><div><b>Escolha</b><small>Encontre o personagem ou item.</small></div></div>
+      <div class="hero-step"><span>02</span><div><b>Pague com Pix</b><small>Finalize seu pedido pelo Pix.</small></div></div>
+      <div class="hero-step"><span>03</span><div><b>Receba</b><small>Acompanhe a entrega pelo pedido.</small></div></div>
+    </div>
   </section>
-  <div class="filtros">
-    <input id="busca" type="search" placeholder="Buscar herói, pet ou item" aria-label="Buscar">
-    <select id="raridade" aria-label="Raridade"></select>
-    <select id="ordem" aria-label="Ordenar">
-      <option value="padrao">Destaques primeiro</option><option value="nome">Nome A–Z</option>
-      <option value="menor">Menor preço</option><option value="maior">Maior preço</option>
-    </select>
-  </div>
-  <div id="abas" class="abas"></div>
-  <p id="contagem" class="suave"></p>
-  <div id="grade" class="grade"></div>
+
+  <section id="catalogo" class="catalogo">
+    <div class="section-heading">
+      <div><div class="eyebrow">SELEÇÃO DA LOJA</div><h2>Catálogo <span>de itens</span></h2></div>
+      <p>Encontre o que procura e escolha com calma.</p>
+    </div>
+    <div class="filtros">
+      <label class="busca-wrap"><span aria-hidden="true">⌕</span><input id="busca" type="search" placeholder="Buscar personagem ou item..." aria-label="Buscar"></label>
+      <select id="raridade" aria-label="Filtrar por raridade"><option value="">Todas as raridades</option></select>
+      <select id="ordem" aria-label="Ordenar catálogo">
+        <option value="padrao">Em destaque</option><option value="nome">Nome A–Z</option>
+        <option value="menor">Menor preço</option><option value="maior">Maior preço</option>
+      </select>
+    </div>
+    <div id="abas" class="abas" aria-label="Categorias"></div>
+    <div class="result-row"><p id="contagem" class="suave"></p><span>ATUALIZADO PELO CATÁLOGO</span></div>
+    <div id="grade" class="grade" aria-live="polite"></div>
+  </section>
+  <section class="trust-strip">
+    <div><span class="trust-icon">◈</span><p><b>Pagamento via Pix</b><small>Fluxo simples e protegido.</small></p></div>
+    <div><span class="trust-icon">▣</span><p><b>Pedido acompanhado</b><small>Consulte o andamento na sua conta.</small></p></div>
+    <div><span class="trust-icon">✧</span><p><b>Atendimento</b><small>Converse com a loja pelo chat.</small></p></div>
+  </section>
 </main>
-<footer>Loja independente, sem vínculo com a Roblox Corporation ou a FairsGames. Nunca pedimos a sua senha do Roblox.</footer>
-<dialog id="janela"></dialog><div id="aviso-flutuante" role="status"></div>
-<script src="/comum.js"></script><script src="/loja.js"></script>
+<footer class="rodape"><a class="marca marca-footer" href="/"><img src="/logo.svg" alt=""><span>Weezer</span></a><p>Loja independente, sem vínculo com a Roblox Corporation ou com os criadores do jogo. Nunca solicitamos sua senha do Roblox.</p><span>© <span id="ano"></span> WEEZER</span></footer>
+<dialog id="janela"></dialog>
+<div id="aviso-flutuante" role="status" aria-live="polite"></div>
+<script>document.getElementById('ano').textContent = new Date().getFullYear();</script>
+<script src="/comum.js"></script>
+<script src="/loja.js"></script>
 </body>
 </html>
