@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weezer — Painel Admin</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <a class="marca" href="/"><img src="/logo.svg" alt=""><span>Weezer</span></a>
+  <a href="/">Ver loja</a>
+</header>
+<main>
+  <form id="login" class="card oculto">
+    <h2>Painel admin</h2>
+    <label>Usuário<input name="usuario" required autocomplete="username"></label>
+    <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+    <button>Entrar</button>
+  </form>
+  <div id="painel" class="oculto">
+    <div id="abas" class="abas"></div>
+    <div id="conteudo"></div>
+  </div>
+</main>
+<dialog id="janela"></dialog><div id="aviso-flutuante" role="status"></div>
+<script src="/comum.js"></script><script src="/admin.js"></script>
+</body>
+</html>
